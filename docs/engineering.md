@@ -1,16 +1,16 @@
-# MinBack — Engineering Rules
+# MinBack Engineering Rules
 
-Tài liệu này là quy chuẩn kỹ thuật chung bắt buộc cho cả Dev A và Dev B. Hai file phân công chỉ xác định phạm vi sở hữu; mọi code, test và pull request đều phải tuân thủ tài liệu này.
+Quy tắc kỹ thuật, bảo mật, kiểm thử và review áp dụng cho mọi thay đổi trong repository.
 
 ## 1. Nguồn sự thật và thứ tự ưu tiên
 
 Khi tài liệu mâu thuẫn, áp dụng theo thứ tự:
 
-1. `docs/brief.md` — nghiệp vụ, phạm vi MVP và acceptance criteria.
-2. `docs/team/engineering-rules.md` — quy chuẩn kỹ thuật và chất lượng.
-3. `docs/team/dev-a-assignment.md` hoặc `docs/team/dev-b-assignment.md` — execution plan, ownership và contract đã khóa.
+1. `docs/brief.md` — current product behavior and business acceptance criteria.
+2. `docs/engineering.md` — engineering, security and quality rules.
+3. An active task description — scope and completion criteria, when it does not contradict the brief.
 
-Không tự thay đổi business rule hoặc contract trong lúc code. Hai execution plan đã khóa sẵn quyết định tích hợp; Dev triển khai đúng plan, không mở lại thảo luận thiết kế trong từng sprint. Chỉ dừng task khi có mâu thuẫn trực tiếp với brief, lỗi bảo mật nghiêm trọng hoặc thiếu credential/hạ tầng bên ngoài.
+Dated plans, release notes and handoffs record what was true at the time; they do not override living contracts. Treat code and tests as evidence of implementation. When evidence conflicts with the brief, report the mismatch and resolve the contract before changing behavior.
 
 ## 2. Nguyên tắc làm việc
 
@@ -253,7 +253,7 @@ Test phải độc lập, có dữ liệu setup/cleanup rõ ràng và không ph�
 
 Một task chỉ được đánh dấu Done khi:
 
-- Đúng scope và acceptance criteria trong brief/file phân công.
+- Đúng scope và acceptance criteria trong brief và task hiện hành.
 - Code tuân thủ architecture, naming và API rule.
 - Backend validate và authorize đầy đủ; không chỉ chặn ở UI.
 - Migration/constraint đã có nếu thay đổi dữ liệu.

@@ -68,17 +68,14 @@ npm run benchmark:local
 
 `npm run test:setup` reset database local và chỉ dùng khi cần một trạng thái sạch; `npm run test:health` chỉ kiểm tra Supabase/Teacher seed, không reset dữ liệu.
 
-## Tài liệu team
+## Tài liệu
 
-- `docs/brief.md`
-- `docs/team/engineering-rules.md`
-- `docs/team/dev-a-assignment.md`
-- `docs/team/dev-b-assignment.md`
+Bắt đầu từ [bản đồ tài liệu](docs/README.md) để tìm product contract, engineering rules, hướng dẫn vận hành và changelog.
 
-## Kiến trúc
+## Luồng kiến trúc
 
 ```text
-UI → Route Handler/Server Action → Auth/Validation → Service → Repository → Supabase
+UI / Server Component → Route Handler / Server Action → Auth + validation → Service → Repository → Supabase
 ```
 
-Các trang và API trong scaffold chỉ xác lập route/boundary. Dev A và Dev B triển khai nghiệp vụ theo ownership trong tài liệu phân công.
+Student truy cập kết quả qua StudentSession; Teacher và TeachingAssistant dùng Supabase Auth cùng quyền theo ClassSection. Chi tiết contract và boundary nằm trong [docs/brief.md](docs/brief.md) và [engineering rules](docs/engineering.md).

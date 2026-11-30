@@ -1,10 +1,10 @@
 /**
  * src/server/auth/student-session.ts
  *
- * Public module Dev B cung cấp cho Dev A.
+ * Student session boundary used by authenticated Student APIs.
  * Export chính: requireFullStudentSession()
  *
- * Contract khóa từ docs/team/dev-b-assignment.md mục 2.6:
+ * Product access rules: docs/brief.md, Authentication & Authorization.
  *   export async function requireFullStudentSession(): Promise<{
  *     sessionId: string;
  *     studentId: string;
@@ -189,10 +189,10 @@ async function requireStudentSession(): Promise<
   };
 }
 
-// ─── Public API (contract với Dev A) ─────────────────────────────────────────
+// ─── Public Student session API ──────────────────────────────────────────────
 
 /**
- * ✅ PUBLIC MODULE — Dev A import và dùng hàm này.
+ * Public API for Student routes that require a full-access session.
  *
  * Xác thực StudentSession với access_level='full'.
  * - Đọc cookie 'minback_student_session'

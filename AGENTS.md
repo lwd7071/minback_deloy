@@ -1,68 +1,27 @@
 # MinBack Agent Guide
 
-## Agent skills
+## Documentation entry points
 
-### Issue tracker
+- Start with [docs/README.md](docs/README.md) to find the current product, engineering, operations and work-log documents.
+- Read [docs/brief.md](docs/brief.md) for product behavior and domain terms, and [docs/engineering.md](docs/engineering.md) for implementation rules.
 
-Dev A work is tracked by checkboxes in `docs/team/dev-a-tasks.md`. See `docs/agents/issue-tracker.md`.
+Use [docs/CHANGELOG.md](docs/CHANGELOG.md) to record completed work and exact verification results.
 
-### Triage labels
+## Updating documentation
 
-This repository does not use triage labels; task state is represented only by checklist progress. See `docs/agents/triage-labels.md`.
+- Update the brief when product behavior or an API contract changes.
+- Keep product rules and domain definitions in the brief; put engineering rules in `docs/engineering.md`.
+- Append completed work to the changelog with commands and observed results exactly.
+- Avoid copying an existing rule into another document; link to its owner instead.
+- If a product or API design decision is missing from the brief and contracts, resolve it before implementation rather than choosing silently.
 
-### Domain docs
+## Local Supabase integration tests
 
-MinBack is a single-context repository. Read `CONTEXT.md` and then the linked contracts. See `docs/agents/domain.md`.
+- `npm run test:health` checks the local Supabase services and demo Teacher accounts without resetting data.
+- `npm run test:integration` runs the API integration suite against local Supabase.
+- `npm run test:setup` resets the local database and verifies the demo accounts. Use it for a fresh clone, after `supabase stop`, after seed/migration changes, or when local DB state is uncertain. It removes local test data.
 
-## Nguồn sự thật
-
-Khi tài liệu mâu thuẫn, áp dụng theo thứ tự:
-
-1. `docs/brief.md`
-2. `docs/team/engineering-rules.md`
-3. File assignment của Dev A hoặc Dev B
-4. Checklist task tương ứng
-
-## Nguyên tắc quyết định
-
-- Mọi quyết định thiết kế chưa có trong brief hoặc contract phải hỏi trước.
-- Không tự quyết định rồi chỉ báo cáo sau khi đã implementation.
-
-## Môi trường test integration (Supabase local)
-
-### Khi nào chạy `npm run test:setup`
-
-Chạy khi:
-
-- Đổi `supabase/seed.sql` hoặc thêm/sửa migration.
-- Lần đầu clone repo hoặc sau `supabase stop`.
-- Gặp lỗi 401 khi login demo account hoặc DB trạng thái không xác định.
-
-Script thực hiện: `supabase db reset` → verify auth teacher-a, teacher-b.
-
-### Khi nào chạy `npm run test:health`
-
-Chạy khi:
-
-- Muốn xác nhận nhanh Supabase local + seed accounts vẫn hoạt động.
-- Không đổi seed/migration — chỉ cần verify trước khi chạy `test:integration`.
-
-Script KHÔNG reset DB, chỉ gọi auth API để kiểm tra.
-
-### Chạy integration test
-
-```bash
-npm run test:health        # verify nhanh
-npm run test:integration   # chạy test
-```
-
-Nếu `test:health` fail → chạy `test:setup` trước.
-
-### Lưu ý kỹ thuật
-
-- `vitest.integration.config.ts` đã set `fileParallelism: false` để tránh EADDRINUSE (nhiều file cùng spawn Next server trên port 3099).
-- `setup.ts` truyền env Supabase local tường minh vào child process — `.env.local` (remote) không ảnh hưởng integration test.
-- Seed accounts: `teacher-a@minback.local` / `DemoTeacherA123!` và `teacher-b@minback.local` / `DemoTeacherB123!`.
+If health fails, run `npm run test:setup` before integration tests.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

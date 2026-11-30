@@ -4,7 +4,7 @@
  * Zod validation schemas cho tất cả input của Student Auth domain.
  * Dùng trong Route Handler để parse và validate request body/query.
  *
- * Contract khóa từ docs/team/dev-b-assignment.md mục 2.3:
+ * Keep these validation constraints aligned with the current Student access rules in docs/brief.md:
  * - classCode: 2–50 ký tự, ^[A-Z0-9_-]+$
  * - nickname: 3–50 ký tự, ^[A-Za-z0-9._-]+$, unique trong lớp
  * - pin: đúng 6 chữ số, ^\d{6}$

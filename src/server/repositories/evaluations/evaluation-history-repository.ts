@@ -3,7 +3,7 @@
  *
  * Repository quản lý bảng `evaluation_history`.
  * Chỉ có READ — việc ghi do PostgreSQL trigger tự động xử lý
- * khi Evaluation được UPDATE (logic trong migration của Dev A).
+ * khi Evaluation được UPDATE (logic trong migration trigger).
  *
  * Authorization: phải đi qua chuỗi evaluation → assignment → class_section → teacher_id
  * để đảm bảo Teacher chỉ xem được history của Evaluation trong lớp mình quản lý.
