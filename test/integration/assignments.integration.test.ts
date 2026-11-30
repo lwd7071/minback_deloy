@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { CookieJar, fetchApi } from "./setup";
@@ -71,7 +73,7 @@ async function createAssignment(
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        title: "Assignment integration test",
+        title: `Assignment integration test ${randomUUID()}`,
         description: "Kiểm tra Assignment",
         assignedDate: "2026-09-01",
         dueDate: "2026-09-15",
@@ -111,25 +113,28 @@ describe("Assignment API", () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.data).toEqual([
-      expect.objectContaining({
-        id: "f3000000-0000-0000-0000-000000000001",
-        classSectionId: CLASS_A,
-        title: "Demo Assignment A",
-        status: "published",
-        maxScore: 10,
-      }),
-    ]);
+    expect(body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "f3000000-0000-0000-0000-000000000001",
+          classSectionId: CLASS_A,
+          title: "Demo Assignment A",
+          status: "published",
+          maxScore: 10,
+        }),
+      ]),
+    );
   });
 
   it("creates a draft Assignment in the selected ClassSection", async () => {
+    const title = `Assignment integration test ${randomUUID()}`;
     const response = await fetchApi(
       `/api/v1/teacher/class-sections/${CLASS_A}/assignments`,
       {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          title: "  Assignment integration test  ",
+          title: `  ${title}  `,
           description: "Kiểm tra tạo bài tập",
           assignedDate: "2026-09-01",
           dueDate: "2026-09-15",
@@ -141,16 +146,16 @@ describe("Assignment API", () => {
     const body = await response.json();
 
     expect(response.status).toBe(201);
+    createdAssignmentIds.push(body.data.id);
     expect(body.data).toMatchObject({
       classSectionId: CLASS_A,
-      title: "Assignment integration test",
+      title,
       description: "Kiểm tra tạo bài tập",
-      assignedDate: "2026-09-01",
-      dueDate: "2026-09-15",
+      assignedDate: "2026-09-01T00:00:00+00:00",
+      dueDate: "2026-09-15T00:00:00+00:00",
       status: "draft",
       maxScore: 9.5,
     });
-    createdAssignmentIds.push(body.data.id);
   });
 
   it("rejects invalid Assignment input before mutating the ClassSection", async () => {

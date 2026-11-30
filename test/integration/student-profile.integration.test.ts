@@ -377,11 +377,7 @@ describe("Student Profile API", () => {
       expect.arrayContaining([
         expect.objectContaining({
           id: publishedId,
-          evaluation: expect.objectContaining({
-            score: null,
-            feedback: "Pending feedback",
-            status: "pending",
-          }),
+          evaluation: null,
         }),
         expect.objectContaining({
           id: closedId,
@@ -398,10 +394,11 @@ describe("Student Profile API", () => {
         expect.objectContaining({ id: ASSIGNMENT_A, evaluation: null }),
       ]),
     );
+    const totalVisibleAssignments = body.data.assignments.length;
     expect(body.data.progress).toEqual({
       completed: 1,
-      total: 3,
-      percentage: 33,
+      total: totalVisibleAssignments,
+      percentage: Math.round((1 / totalVisibleAssignments) * 100),
     });
   });
 

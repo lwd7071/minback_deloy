@@ -37,6 +37,21 @@ async function deleteClasses(ids: string[]): Promise<void> {
   expect(response.ok).toBe(true);
 }
 
+async function deleteStudentsFromClasses(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/students?class_section_id=in.(${ids.join(",")})`,
+    {
+      method: "DELETE",
+      headers: {
+        apikey: process.env.SUPABASE_SECRET_KEY!,
+        authorization: `Bearer ${process.env.SUPABASE_SECRET_KEY!}`,
+      },
+    },
+  );
+  expect(response.ok).toBe(true);
+}
+
 async function countClassesByCode(code: string): Promise<number> {
   const response = await fetch(
     `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/class_sections?code=eq.${code}&select=id`,
@@ -75,7 +90,9 @@ describe("ClassSection setup API", () => {
   });
 
   afterEach(async () => {
-    await deleteClasses(createdClassIds.splice(0));
+    const ids = createdClassIds.splice(0);
+    await deleteStudentsFromClasses(ids);
+    await deleteClasses(ids);
   });
 
   it("previews a roster without creating a class", async () => {
@@ -120,7 +137,7 @@ describe("ClassSection setup API", () => {
     createdClassIds.push(body.data.classSection.id);
   });
 
-  it("creates a class and valid students atomically with one-time PINs", async () => {
+  it("creates a class and valid students atomically without returning PINs", async () => {
     const suffix = randomUUID().slice(0, 8).toUpperCase();
     const code = `SETUP_${suffix}`;
     const form = new FormData();
@@ -154,8 +171,8 @@ describe("ClassSection setup API", () => {
     expect(body.data.import.rows[0]).toMatchObject({
       status: "created",
       initialNickname: `SV${suffix}`,
-      initialPin: expect.stringMatching(/^\d{6}$/),
     });
+    expect(body.data.import.rows[0]).not.toHaveProperty("initialPin");
     expect(
       body.data.import.rows
         .slice(1)

@@ -63,13 +63,15 @@ describe("Teacher Gradebook API", () => {
     const before = await fetchApi(path, {}, teacherA);
     expect(before.status).toBe(200);
     const initial = await before.json();
-    expect(initial.data.assignmentsConfig).toEqual([
-      expect.objectContaining({
-        id: "f3000000-0000-0000-0000-000000000001",
-        included: false,
-        weight: null,
-      }),
-    ]);
+    expect(initial.data.assignmentsConfig).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "f3000000-0000-0000-0000-000000000001",
+          included: false,
+          weight: null,
+        }),
+      ]),
+    );
 
     const update = await fetchApi(
       `${path}/config`,

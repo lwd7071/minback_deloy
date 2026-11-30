@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -37,6 +37,29 @@ async function loginTeacher(jar: CookieJar): Promise<void> {
   expect(response.status).toBe(200);
 }
 
+async function createStudentSession(studentId: string): Promise<string> {
+  const token = randomUUID();
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/student_sessions`,
+    {
+      method: "POST",
+      headers: adminHeaders({
+        "content-type": "application/json",
+        prefer: "return=representation",
+      }),
+      body: JSON.stringify({
+        student_id: studentId,
+        token_hash: createHash("sha256").update(token).digest("hex"),
+        access_level: "full",
+        last_activity_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      }),
+    },
+  );
+  expect(response.status).toBe(201);
+  return token;
+}
+
 afterEach(async () => {
   for (const id of createdEvaluationIds.splice(0)) {
     const response = await fetch(
@@ -66,7 +89,7 @@ afterEach(async () => {
 });
 
 describe("Teacher-to-Student core workflow", () => {
-  it("imports, evaluates, upgrades Student credentials, and exposes only the resulting profile", async () => {
+  it("imports, evaluates, and exposes only returned results to the Student session", async () => {
     const teacherJar = new CookieJar();
     await loginTeacher(teacherJar);
     const suffix = randomUUID().slice(0, 8).toUpperCase();
@@ -145,71 +168,26 @@ describe("Teacher-to-Student core workflow", () => {
     expect(evaluationResponse.status).toBe(200);
     createdEvaluationIds.push(evaluation.id);
 
-    const studentJar = new CookieJar();
-    const studentLoginResponse = await fetchApi(
-      "/api/v1/student/auth/login",
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          classCode: "DEMO_A",
-          nickname: imported.initialNickname,
-          pin: imported.initialPin,
-        }),
-      },
-      studentJar,
-    );
-    expect(studentLoginResponse.status).toBe(200);
-
-    const beforeCredentials = await fetchApi(
-      "/api/v1/student/profile",
-      { method: "GET" },
-      studentJar,
-    );
-    expect(beforeCredentials.status).toBe(403);
-    expect((await beforeCredentials.json()).error.code).toBe(
-      "CREDENTIAL_CHANGE_REQUIRED",
-    );
-
-    const credentialResponse = await fetchApi(
-      "/api/v1/student/auth/credentials",
-      {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nickname: `A6${suffix}`, pin: "654321" }),
-      },
-      studentJar,
-    );
-    expect(credentialResponse.status).toBe(200);
-    expect((await credentialResponse.json()).data.accessLevel).toBe("full");
-
-    const profileResponse = await fetchApi(
-      "/api/v1/student/profile",
-      { method: "GET" },
-      studentJar,
-    );
-    const profile = await profileResponse.json();
-    expect(profileResponse.status).toBe(200);
-    expect(profile.data.student).toMatchObject({
-      mssv,
-      nickname: `A6${suffix}`,
+    const token = await createStudentSession(imported.studentId);
+    const resultsResponse = await fetchApi("/api/v1/student/results", {
+      headers: { cookie: `minback_student_session=${token}` },
     });
-    expect(profile.data.progress).toEqual({
-      completed: 1,
-      total: 2,
-      percentage: 50,
-    });
-    expect(profile.data.assignments).toEqual(
+    const results = await resultsResponse.json();
+    expect(resultsResponse.status).toBe(200);
+    expect(results.data.results).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: assignment.id,
-          evaluation: expect.objectContaining({
-            score: 8.5,
-            feedback: "A6 workflow feedback",
-            status: "returned",
-          }),
+          assignmentId: assignment.id,
+          score: 8.5,
+          feedback: "A6 workflow feedback",
+          status: "returned",
         }),
       ]),
     );
+    expect(
+      results.data.results.every(
+        (result: { status: string }) => result.status === "returned",
+      ),
+    ).toBe(true);
   });
 });
