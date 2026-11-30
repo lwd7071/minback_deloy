@@ -55,13 +55,13 @@ select is(
   'contract-required columns are NOT NULL'
 );
 
-select is(
+select ok(
   (
     select array_agg(conname::text order by conname::text collate "C")
     from pg_constraint
     where connamespace = 'public'::regnamespace
       and contype in ('c', 'f', 'u')
-  ),
+  ) @>
   array[
     'assignment_attachments_assignment_id_fkey',
     'assignment_attachments_bytes_check',

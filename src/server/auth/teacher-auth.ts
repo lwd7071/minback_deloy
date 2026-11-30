@@ -163,7 +163,7 @@ export async function logoutTeacher(): Promise<void> {
 export async function completeTeacherInvitation(input: {
   tokenHash: string;
   password: string;
-}): Promise<{ id: string; displayName: string }> {
+}): Promise<{ id: string; displayName: string; role?: "assistant" }> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({
     token_hash: input.tokenHash,
@@ -179,7 +179,14 @@ export async function completeTeacherInvitation(input: {
   }
 
   const teacher = await fetchTeacherByAuthId(supabase, data.user.id);
-  if (!teacher) {
+  const { data: assistant } = teacher
+    ? { data: null }
+    : await supabase
+        .from("teaching_assistants")
+        .select("id, display_name")
+        .eq("id", data.user.id)
+        .maybeSingle();
+  if (!teacher && !assistant) {
     throw new ApiError(
       500,
       API_ERROR_CODES.internal,
@@ -198,7 +205,13 @@ export async function completeTeacherInvitation(input: {
     );
   }
 
-  return { id: teacher.id, displayName: teacher.displayName };
+  return teacher
+    ? { id: teacher.id, displayName: teacher.displayName }
+    : {
+        id: assistant!.id,
+        displayName: assistant!.display_name,
+        role: "assistant",
+      };
 }
 
 /**

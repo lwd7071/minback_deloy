@@ -22,7 +22,7 @@ insert into auth.users (
   'trigger-meta@minback.local',
   crypt('TriggerTest123!', gen_salt('bf')),
   now(),
-  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{"provider":"email","providers":["email"],"minback_role":"teacher"}'::jsonb,
   '{"display_name":"  Triggered Teacher  "}'::jsonb,
   now(),
   now()
@@ -48,7 +48,7 @@ insert into auth.users (
   null,
   crypt('TriggerTest123!', gen_salt('bf')),
   now(),
-  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{"provider":"email","providers":["email"],"minback_role":"teacher"}'::jsonb,
   '{}'::jsonb,
   now(),
   now()
@@ -74,7 +74,7 @@ insert into auth.users (
   'trigger-email-prefix@minback.local',
   crypt('TriggerTest123!', gen_salt('bf')),
   now(),
-  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{"provider":"email","providers":["email"],"minback_role":"teacher"}'::jsonb,
   '{}'::jsonb,
   now(),
   now()

@@ -79,6 +79,9 @@ export async function setup(): Promise<void> {
       SUPABASE_SECRET_KEY: SUPABASE_SECRET,
       RATE_LIMIT_HMAC_SECRET: "a".repeat(32),
       APP_URL: BASE_URL,
+      CLOUDINARY_CLOUD_NAME: "integration-placeholder",
+      CLOUDINARY_API_KEY: "integration-placeholder",
+      CLOUDINARY_API_SECRET: "integration-placeholder",
       PORT: String(TEST_PORT),
     },
   });

@@ -56,7 +56,7 @@ export async function listEvaluationHistoryRows(
   const { data: historyData, error: historyError } = await supabase
     .from("evaluation_history")
     .select(
-      "id, evaluation_id, old_score, old_feedback, old_status, changed_at, changed_by, teachers(display_name)",
+      "id, evaluation_id, old_score, old_feedback, old_status, changed_at, changed_by",
     )
     .eq("evaluation_id", evaluationId)
     .order("changed_at", { ascending: false });
@@ -75,10 +75,31 @@ export async function listEvaluationHistoryRows(
     old_status: "pending" | "graded" | "returned";
     changed_at: string;
     changed_by: string;
-    teachers: { display_name: string } | null;
   };
 
-  return (historyData as unknown as HistoryRawRow[]).map((row) => ({
+  const rows = historyData as HistoryRawRow[];
+  const actorIds = [...new Set(rows.map((row) => row.changed_by))];
+  const actorNames = new Map<string, string>();
+  if (actorIds.length > 0) {
+    const [
+      { data: teachers, error: teachersError },
+      { data: assistants, error: assistantsError },
+    ] = await Promise.all([
+      supabase.from("teachers").select("id, display_name").in("id", actorIds),
+      supabase
+        .from("teaching_assistants")
+        .select("id, display_name")
+        .in("id", actorIds),
+    ]);
+    if (teachersError || assistantsError) {
+      throw new Error("Không thể lấy tên người sửa Evaluation");
+    }
+    for (const actor of [...(assistants ?? []), ...(teachers ?? [])]) {
+      actorNames.set(actor.id, actor.display_name);
+    }
+  }
+
+  return rows.map((row) => ({
     id: row.id,
     evaluationId: row.evaluation_id,
     oldScore: row.old_score,
@@ -87,7 +108,7 @@ export async function listEvaluationHistoryRows(
     changedAt: row.changed_at,
     changedBy: {
       id: row.changed_by,
-      displayName: row.teachers?.display_name ?? "Không rõ",
+      displayName: actorNames.get(row.changed_by) ?? "Không rõ",
     },
   }));
 }

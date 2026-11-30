@@ -36,7 +36,9 @@ export async function POST(request: Request) {
       tokenHash: parsed.data.tokenHash,
       password: parsed.data.password,
     });
-    return successResponse({ teacher });
+    return successResponse(
+      teacher.role === "assistant" ? { assistant: teacher } : { teacher },
+    );
   } catch (error) {
     return errorResponse(error);
   }

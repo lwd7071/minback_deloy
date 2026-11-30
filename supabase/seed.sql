@@ -34,7 +34,7 @@ insert into auth.users (
     '',
     '',
     '',
-    '{"provider":"email","providers":["email"]}'::jsonb,
+    '{"provider":"email","providers":["email"],"minback_role":"teacher"}'::jsonb,
     '{"display_name":"Demo Teacher A"}'::jsonb,
     now(),
     now()
@@ -54,7 +54,7 @@ insert into auth.users (
     '',
     '',
     '',
-    '{"provider":"email","providers":["email"]}'::jsonb,
+    '{"provider":"email","providers":["email"],"minback_role":"teacher"}'::jsonb,
     '{"display_name":"Demo Teacher B"}'::jsonb,
     now(),
     now()

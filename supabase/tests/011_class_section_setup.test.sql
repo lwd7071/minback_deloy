@@ -29,6 +29,9 @@ select ok(
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000091', 'setup-a@example.test'),
   ('00000000-0000-0000-0000-000000000092', 'setup-b@example.test');
+insert into public.teachers(id, display_name) values
+  ('00000000-0000-0000-0000-000000000091', 'Teacher A'),
+  ('00000000-0000-0000-0000-000000000092', 'Teacher B');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000091';
 

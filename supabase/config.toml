@@ -162,6 +162,8 @@ site_url = "http://127.0.0.1:3000"
 additional_redirect_urls = [
   "http://127.0.0.1:3000/admin/set-password",
   "http://localhost:3000/admin/set-password",
+  "http://127.0.0.1:3000/assistant/auth/confirm",
+  "http://localhost:3000/assistant/auth/confirm",
 ]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
@@ -248,6 +250,10 @@ otp_expiry = 3600
 [auth.email.template.invite]
 subject = "Bạn được mời tham gia MinBack"
 content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.magic_link]
+subject = "Đăng nhập trợ giảng MinBack"
+content_path = "./supabase/templates/assistant-magic-link.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]

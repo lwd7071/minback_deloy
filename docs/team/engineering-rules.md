@@ -170,9 +170,10 @@ Parse → Authenticate → Authorize context → Validate input
 
 - Xác thực bằng Supabase Auth SSR.
 - `Teacher.id` phải ánh xạ `auth.users.id`.
-- Dù MVP chỉ có một Teacher, query vẫn phải filter/authorize theo `teacher_id` để tránh bỏ quên scope khi mở rộng.
+- Query Teacher phải filter/authorize theo `teacher_id`; quyền TeachingAssistant dựa trên phân công ClassSection hiện hành.
 
 ### 6.3. Quy tắc bảo mật bắt buộc
+- TeachingAssistant dùng Supabase Auth nhưng quyền được xác định từ phân công ClassSection hiện hành. Mọi read/write phải kiểm tra quyền theo lớp ở API và RLS; truy vấn service-role phải tự kiểm tra phân công trước khi đọc dữ liệu. Trợ giảng không được chuyển Evaluation sang `returned` hoặc sửa Evaluation đã `returned`.
 
 - PIN hash bằng BCrypt; không log hoặc trả PIN sau thời điểm cấp PIN khởi tạo.
 - Login error dùng thông báo chung, không tiết lộ class code/nickname có tồn tại.

@@ -46,13 +46,18 @@ export function SetPasswordForm({ tokenHash }: SetPasswordFormProps) {
         }),
       });
       const body = (await response.json()) as {
-        data?: { teacher?: { id: string; displayName: string } };
+        data?: {
+          teacher?: { id: string; displayName: string };
+          assistant?: { id: string };
+        };
         error?: { message?: string };
       };
-      if (!response.ok || !body.data?.teacher) {
+      if (!response.ok || (!body.data?.teacher && !body.data?.assistant)) {
         throw new Error(body.error?.message ?? "Không thể thiết lập mật khẩu");
       }
-      router.replace("/admin/classes");
+      router.replace(
+        body.data?.assistant ? "/assistant/classes" : "/admin/classes",
+      );
       router.refresh();
     } catch (submitError) {
       setError(

@@ -102,6 +102,11 @@ export function ClassOverviewView({
           </Link>
         ))}
       </div>
+      <p>
+        <Link href={`/admin/classes/${classSectionId}/assistants`}>
+          Quản lý trợ giảng của lớp →
+        </Link>
+      </p>
 
       {/* Khu vực Xóa lớp học */}
       <div className="class-danger-zone">

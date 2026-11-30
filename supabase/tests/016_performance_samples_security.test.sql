@@ -1,3 +1,6 @@
+begin;
+select plan(4);
+
 select has_table(
   'public',
   'performance_samples',
@@ -25,3 +28,6 @@ select table_privs_are(
   array[]::text[],
   'authenticated users have no performance sample table privileges'
 );
+
+select * from finish();
+rollback;

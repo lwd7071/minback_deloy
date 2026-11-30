@@ -7,10 +7,12 @@ select tables_are(
   array[
     'assignments',
     'class_sections',
+    'class_teaching_assistants',
     'evaluation_history',
     'evaluations',
     'login_rate_limits',
     'notifications',
+    'performance_samples',
     'assignment_attachments',
     'submissions',
     'submission_attempts',
@@ -18,7 +20,8 @@ select tables_are(
     'public_lookup_rate_limits',
     'student_sessions',
     'students',
-    'teachers'
+    'teachers',
+    'teaching_assistants'
   ],
   'public schema contains exactly the MinBack MVP tables'
 );

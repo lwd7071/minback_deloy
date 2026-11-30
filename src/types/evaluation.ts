@@ -47,7 +47,7 @@ export type EvaluationHistoryRow = {
   old_feedback: string;
   old_status: "pending" | "graded" | "returned";
   changed_at: string;
-  changed_by: string; // teacher_id
+  changed_by: string; // auth user ID of teacher or teaching assistant
 };
 
 export type EvaluationHistoryDto = {

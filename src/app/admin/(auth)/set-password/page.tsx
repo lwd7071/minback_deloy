@@ -26,7 +26,7 @@ export default async function AdminSetPasswordPage({
         title="Thiết lập mật khẩu"
         context={
           isInvite
-            ? "Tạo mật khẩu để hoàn tất tài khoản giảng viên."
+            ? "Tạo mật khẩu để hoàn tất tài khoản MinBack."
             : "Liên kết mời không hợp lệ hoặc đã hết hạn."
         }
       >

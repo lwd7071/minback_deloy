@@ -39,7 +39,7 @@ describe("Teacher Auth API", () => {
     jar = new CookieJar();
   });
 
-  it("maps a newly created Auth user to a Teacher", async () => {
+  it("requires trusted provisioning before a new Auth user becomes a Teacher", async () => {
     const admin = createClient(ADMIN_SUPABASE_URL, ADMIN_SUPABASE_KEY, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
@@ -54,6 +54,11 @@ describe("Teacher Auth API", () => {
     expect(created.error).toBeNull();
     const userId = created.data.user?.id;
     expect(userId).toBeTruthy();
+    const provisioned = await admin.from("teachers").insert({
+      id: userId,
+      display_name: "Triggered Teacher",
+    });
+    expect(provisioned.error).toBeNull();
 
     const loginRes = await fetchApi(
       LOGIN_PATH,
@@ -94,6 +99,11 @@ describe("Teacher Auth API", () => {
     const tokenHash = generated.data.properties?.hashed_token;
     expect(userId).toBeTruthy();
     expect(tokenHash).toBeTruthy();
+    const provisioned = await admin.from("teachers").insert({
+      id: userId,
+      display_name: "Invited Teacher",
+    });
+    expect(provisioned.error).toBeNull();
 
     const setPasswordRes = await fetchApi(
       SET_PASSWORD_PATH,

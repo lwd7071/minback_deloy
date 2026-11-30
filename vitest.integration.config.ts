@@ -22,6 +22,9 @@ export default defineConfig({
       SUPABASE_SECRET_KEY: "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz",
       RATE_LIMIT_HMAC_SECRET: "a".repeat(32),
       APP_URL: "http://localhost:3099",
+      CLOUDINARY_CLOUD_NAME: "integration-placeholder",
+      CLOUDINARY_API_KEY: "integration-placeholder",
+      CLOUDINARY_API_SECRET: "integration-placeholder",
     },
   },
 });

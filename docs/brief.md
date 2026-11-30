@@ -54,7 +54,8 @@ Cần trả lời được: đã hoàn thành bài tập nào, được bao nhi�
 ## 4. Product Scope
 
 ### Authentication & Authorization
-- **Teacher/Admin**: 1 role duy nhất (gộp Admin + Teacher), đăng nhập Email/Password qua Supabase Auth SSR. Hệ thống hiện tại chỉ có **1 Teacher/Admin quản lý toàn bộ dữ liệu** (BRULE-002).
+- **TeachingAssistant**: Teacher sở hữu lớp mời trợ giảng bằng email và phân công theo ClassSection. Một trợ giảng có thể được nhiều Teacher phân công nhiều lớp bằng cùng một tài khoản, kể cả tài khoản hiện là Student. Trợ giảng xem dữ liệu học vụ trong lớp được gán và nhập/sửa Evaluation chưa công bố; chỉ Teacher sở hữu lớp được công bố hoặc sửa Evaluation `returned`, quản lý lớp, sinh viên, bài tập, trọng số, cài đặt và phân công trợ giảng. Gỡ phân công có hiệu lực ngay với các request tiếp theo.
+- **Teacher/Admin**: role sở hữu lớp (gộp Admin + Teacher), đăng nhập Email/Password qua Supabase Auth SSR. Mỗi Teacher chỉ quản lý ClassSection có `teacher_id` của mình (BRULE-002).
 - **Student**: không cần tạo tài khoản truyền thống. Truy cập bằng:
   - Mã lớp học phần
   - Nickname (mặc định = MSSV, unique trong phạm vi lớp, không cần unique toàn hệ thống)
@@ -140,7 +141,7 @@ Mỗi lần xác thực thành công chỉ mở **một hồ sơ học tập duy
 ## 7. Core Business Model
 
 ```
-Teacher/Admin (1 duy nhất)
+Teacher/Admin (mỗi tài khoản sở hữu các lớp riêng)
    │
    ├── Class Section 01
    │       ├── Students → Student Learning Profile
@@ -239,7 +240,7 @@ Vào web → Nhập mã lớp + Nickname (lần đầu = MSSV) → Validate
 | ID | Nội dung |
 |---|---|
 | BRULE-001 | Student chỉ truy cập dữ liệu học tập của chính mình |
-| BRULE-002 | **MVP: Teacher/Admin có quyền trên toàn bộ dữ liệu hệ thống (chỉ 1 record Teacher).** Schema vẫn giữ `teacher_id` ở `ClassSection` để mở rộng multi-teacher sau này mà không đổi cấu trúc bảng |
+| BRULE-002 | Mỗi Teacher/Admin quản lý ClassSection thuộc `teacher_id` của mình; TeachingAssistant chỉ truy cập các ClassSection được phân công. |
 | BRULE-003 | Nickname unique theo từng lớp học phần (`UNIQUE(class_section_id, nickname)`), không unique toàn hệ thống |
 | BRULE-004 | 1 người có thể tham gia nhiều lớp; mỗi lớp là 1 record `Student` (enrollment) độc lập, có thể dùng cùng hoặc khác nickname (xem BR-010) |
 | BRULE-005 | PIN 6 số, bắt buộc, lưu dưới dạng hash (BCrypt), không lưu plain text; PIN khởi tạo/reset phải ngẫu nhiên riêng cho từng Student và chỉ xuất cho Teacher/Admin một lần |
@@ -315,7 +316,7 @@ Presentation Layer → Business/Service Layer → Data Access Layer → Database
 ## 14b. Data Model Chi Tiết (v2 — đã xử lý các gap từ review kỹ thuật)
 
 ```
-Teacher (1 record ở MVP — BRULE-002)
+Teacher (mỗi tài khoản một record — BRULE-002)
 ├── id (FK → auth.users.id), display_name
 ├── email_notification_enabled
 
@@ -352,7 +353,7 @@ Evaluation                         ← MVP dùng ngay, luôn là bản ghi HIỆ
 EvaluationHistory                  ← MVP dùng ngay (đáp ứng EVA-005 / BR-011)
 ├── id, evaluation_id (FK)
 ├── old_score, old_feedback, old_status
-├── changed_at, changed_by (teacher_id)
+├── changed_at, changed_by (auth user ID của Teacher hoặc TeachingAssistant)
 
 Notification                       ← MVP dùng ngay (đáp ứng NOTI-001, trước đây thiếu)
 ├── id, student_id, type, message

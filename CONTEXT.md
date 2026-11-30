@@ -4,7 +4,9 @@ MinBack giúp Teacher/Admin quản lý lớp học phần, bài tập và kết 
 
 ## Glossary
 
-- **Teacher/Admin**: một role dùng Supabase Auth SSR. MVP có một Teacher nhưng mọi truy vấn vẫn giữ `teacher_id` context.
+- **Teacher/Admin**: role sở hữu ClassSection, dùng Supabase Auth SSR; mọi truy vấn giữ `teacher_id` context.
+- **TeachingAssistant**: tài khoản Supabase Auth được một hoặc nhiều Teacher phân công vào ClassSection; một tài khoản có thể phụ trách lớp của nhiều Teacher và đồng thời là Student.
+- **Class assistant assignment**: quyền trợ giảng trên đúng một ClassSection; gỡ phân công chấm dứt quyền ở lần truy cập tiếp theo.
 - **ClassSection**: một lớp học phần do Teacher quản lý.
 - **Student enrollment**: một record Student trong đúng một ClassSection, không phải hồ sơ Person dùng chung toàn hệ thống.
 - **Assignment**: khóa nhóm Evaluation thuộc một ClassSection. Schema vẫn giữ trạng thái kỹ thuật và field tương thích, nhưng release feedback-first chỉ expose tên và thang điểm cần cho việc nhập kết quả.
@@ -24,6 +26,7 @@ MinBack giúp Teacher/Admin quản lý lớp học phần, bài tập và kết 
 ## Invariants
 
 - Teacher và Student không được đọc hoặc sửa dữ liệu ngoài context được cấp.
+- TeachingAssistant chỉ đọc lớp được phân công và nhập/sửa Evaluation chưa công bố; Teacher sở hữu lớp duyệt công bố và sửa kết quả đã công bố.
 - PIN chỉ lưu dạng hash; PIN khởi tạo/reset chỉ được xuất plain text một lần.
 - Evaluation phải nối Student và Assignment thuộc cùng ClassSection.
 - Evaluation update và EvaluationHistory phải cùng transaction.

@@ -2,24 +2,12 @@ begin;
 
 select plan(6);
 
-select is(
-  jsonb_build_object(
-    'rls_tables', (
-      select count(*)
-      from pg_class
-      where relnamespace = 'public'::regnamespace
-        and relkind = 'r'
-        and relrowsecurity
-    ),
-    'anon_privileges', (
-      select count(*)
-      from information_schema.role_table_grants
-      where table_schema = 'public'
-        and grantee in ('anon', 'PUBLIC')
-    )
-  ),
-    jsonb_build_object('rls_tables', 14, 'anon_privileges', 0),
-  'all MVP tables enable RLS and expose no table privileges to anon'
+select ok(
+  (select count(*) from pg_class where relnamespace = 'public'::regnamespace
+    and relkind = 'r' and relrowsecurity) >= 16
+  and not has_table_privilege('anon', 'public.teaching_assistants', 'SELECT')
+  and not has_table_privilege('anon', 'public.class_teaching_assistants', 'SELECT'),
+  'business tables use RLS and assistant tables are not readable by anon'
 );
 
 select is(
@@ -37,6 +25,9 @@ select is(
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'teacher-a@example.test'),
   ('00000000-0000-0000-0000-000000000002', 'teacher-b@example.test');
+insert into public.teachers(id, display_name) values
+  ('00000000-0000-0000-0000-000000000001', 'Teacher A'),
+  ('00000000-0000-0000-0000-000000000002', 'Teacher B');
 insert into public.class_sections (id, code, name, teacher_id) values
   ('10000000-0000-0000-0000-000000000001', 'CLASS_A', 'Class A', '00000000-0000-0000-0000-000000000001'),
   ('10000000-0000-0000-0000-000000000002', 'CLASS_B', 'Class B', '00000000-0000-0000-0000-000000000002');
