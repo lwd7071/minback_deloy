@@ -290,10 +290,12 @@ export async function isAssignmentIncludedInGradebook(
 export async function deleteDraftAssignment(
   assignmentId: string,
 ): Promise<boolean> {
-  const { error } = await createAdminClient()
+  const { data, error } = await createAdminClient()
     .from("assignments")
     .delete()
-    .eq("id", assignmentId);
+    .eq("id", assignmentId)
+    .eq("status", "draft")
+    .select("id");
 
   if (error?.code === "23503") return false;
   if (error) {
@@ -303,7 +305,7 @@ export async function deleteDraftAssignment(
       { cause: error },
     );
   }
-  return true;
+  return data.length > 0;
 }
 
 export async function deleteAssignmentWithEvaluations(
