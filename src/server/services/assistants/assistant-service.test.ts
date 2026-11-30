@@ -10,11 +10,15 @@ import { requireAssistantClass } from "./assistant-service";
 describe("assistant class authorization", () => {
   beforeEach(() => vi.resetAllMocks());
 
-  function client(assigned: boolean) {
+  function client(
+    assigned: boolean,
+    authenticated = true,
+    assistantProfile = true,
+  ) {
     return {
       auth: {
         getUser: vi.fn().mockResolvedValue({
-          data: { user: { id: "assistant-1" } },
+          data: { user: authenticated ? { id: "assistant-1" } : null },
           error: null,
         }),
       },
@@ -29,7 +33,7 @@ describe("assistant class authorization", () => {
             }),
             maybeSingle: async () => ({
               data:
-                table === "teaching_assistants"
+                table === "teaching_assistants" && assistantProfile
                   ? { id: "assistant-1", display_name: "TA" }
                   : null,
               error: null,
@@ -52,6 +56,24 @@ describe("assistant class authorization", () => {
     vi.mocked(createClient).mockResolvedValue(client(true) as never);
     await expect(requireAssistantClass("class-1")).resolves.toMatchObject({
       assistant: { id: "assistant-1" },
+    });
+  });
+
+  it("rejects unauthenticated users", async () => {
+    vi.mocked(createClient).mockResolvedValue(client(false, false) as never);
+    await expect(requireAssistantClass("class-1")).rejects.toMatchObject({
+      status: 401,
+      code: "UNAUTHENTICATED",
+    });
+  });
+
+  it("rejects authenticated users without an assistant profile", async () => {
+    vi.mocked(createClient).mockResolvedValue(
+      client(false, true, false) as never,
+    );
+    await expect(requireAssistantClass("class-1")).rejects.toMatchObject({
+      status: 403,
+      code: "FORBIDDEN",
     });
   });
 });

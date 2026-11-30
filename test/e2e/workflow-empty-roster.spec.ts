@@ -6,7 +6,8 @@ test.describe("Kiểm thử: Tạo lớp trống -> Bổ sung sinh viên bằng 
     page,
   }) => {
     // 1. Đăng nhập Giáo viên
-    const teacherEmail = process.env.E2E_TEACHER_EMAIL || "admin@test.com";
+    const teacherEmail =
+      process.env.E2E_TEACHER_EMAIL || "teacher-a@minback.local";
     const teacherPassword =
       process.env.E2E_TEACHER_PASSWORD || "DemoTeacherA123!";
 

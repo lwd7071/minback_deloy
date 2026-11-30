@@ -21,7 +21,8 @@ test.describe("Workflow 3: Re-import Grade, Draft Isolation & Student Realtime S
     // -------------------------------------------------------------------------
     // BƯỚC 1: ĐĂNG NHẬP GIÁO VIÊN & TẠO LỚP HỌC PHẦN KÈM SINH VIÊN
     // -------------------------------------------------------------------------
-    const teacherEmail = process.env.E2E_TEACHER_EMAIL || "admin@test.com";
+    const teacherEmail =
+      process.env.E2E_TEACHER_EMAIL || "teacher-a@minback.local";
     const teacherPassword =
       process.env.E2E_TEACHER_PASSWORD || "DemoTeacherA123!";
 

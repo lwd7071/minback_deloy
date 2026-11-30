@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(15);
 
 insert into auth.users(id, email, raw_app_meta_data) values
   ('a0000000-0000-0000-0000-000000000001', 'teacher-one@example.test', '{"minback_role":"teacher"}'),
@@ -48,6 +48,12 @@ select lives_ok($$select public.assistant_bulk_save_drafts(
   'd0000000-0000-0000-0000-000000000001',
   '[{"studentId":"c0000000-0000-0000-0000-000000000001","score":8,"feedback":"bulk draft"}]'::jsonb
 )$$, 'assistant can atomically save a draft batch');
+select throws_ok($$select public.assistant_bulk_save_drafts(
+  'd0000000-0000-0000-0000-000000000001',
+  '[{"studentId":"c0000000-0000-0000-0000-000000000001","score":6,"feedback":"valid row"},{"studentId":"c0000000-0000-0000-0000-000000000002","score":5,"feedback":"wrong class"}]'::jsonb
+)$$, '23514', 'Invalid or published Evaluation', 'invalid row rejects the complete batch');
+select is((select score from public.evaluations where id = 'e0000000-0000-0000-0000-000000000001'), 8::numeric,
+  'rejected batch leaves the previously saved draft unchanged');
 select throws_ok($$select public.assistant_bulk_save_drafts(
   'd0000000-0000-0000-0000-000000000002',
   '[{"studentId":"c0000000-0000-0000-0000-000000000002","score":5,"feedback":"forbidden"}]'::jsonb

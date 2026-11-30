@@ -44,5 +44,17 @@ export default defineConfig({
         url: "http://127.0.0.1:3100",
         reuseExistingServer: true,
         timeout: 120_000,
+        env: {
+          NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+            "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH",
+          SUPABASE_SECRET_KEY: "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz",
+          RATE_LIMIT_HMAC_SECRET: "a".repeat(32),
+          APP_URL: "http://127.0.0.1:3100",
+          CLOUDINARY_CLOUD_NAME: "e2e-placeholder",
+          CLOUDINARY_API_KEY: "e2e-placeholder",
+          CLOUDINARY_API_SECRET: "e2e-placeholder",
+          PORT: "3100",
+        },
       },
 });
