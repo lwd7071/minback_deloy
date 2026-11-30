@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { API_ERROR_CODES, ApiError } from "@/lib/api/errors";
 import { assertSameOrigin } from "@/lib/api/origin";
 import { errorResponse, successResponse } from "@/lib/api/response";
+import { requireTeacher } from "@/server/auth/teacher-auth";
 import {
   importTeacherClassSectionCsv,
   importTeacherClassSectionXlsx,
@@ -32,6 +33,7 @@ export async function POST(
 ): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
+    await requireTeacher();
     const { classSectionId } = await params;
     const formData = await request.formData();
     const file = formData.get("file");

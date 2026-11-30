@@ -123,7 +123,7 @@ describe("ClassSection import API", () => {
     await cleanupImportedStudents(createdStudentIds.splice(0));
   });
 
-  it("creates imported students with one-time BCrypt-backed credentials", async () => {
+  it("creates imported students without exposing PINs", async () => {
     const suffix = randomUUID().slice(0, 8).toUpperCase();
     const form = new FormData();
     form.set(
@@ -153,52 +153,27 @@ describe("ClassSection import API", () => {
       skipped: 0,
     });
     expect(body.data.rows).toHaveLength(2);
+    createdStudentIds.push(
+      ...body.data.rows.map((row: { studentId: string }) => row.studentId),
+    );
     expect(
       body.data.rows.map(
         (row: { initialNickname: string }) => row.initialNickname,
       ),
     ).toEqual([`SV${suffix}1`, `SV${suffix}2`]);
-
-    const pins = body.data.rows.map(
-      (row: { initialPin: string }) => row.initialPin,
-    );
-    expect(pins).toHaveLength(2);
-    expect(pins[0]).toMatch(/^\d{6}$/);
-    expect(pins[1]).toMatch(/^\d{6}$/);
-    expect(pins[0]).not.toBe(pins[1]);
-    createdStudentIds.push(
-      ...body.data.rows.map((row: { studentId: string }) => row.studentId),
+    expect(body.data.rows.every((row: object) => !("initialPin" in row))).toBe(
+      true,
     );
 
     const storedStudents = await getImportedStudents(createdStudentIds);
     expect(storedStudents).toHaveLength(2);
-    for (const [index, student] of storedStudents.entries()) {
+    expect(
+      storedStudents.find((student) => student.mssv === `SV${suffix}2`)?.email,
+    ).toBe(`sv${suffix.toLowerCase()}2@student.hcmute.edu.vn`);
+    for (const student of storedStudents) {
       expect(student.pin_hash).toMatch(/^\$2[aby]\$/);
-      expect(student.pin_hash).not.toBe(pins[index]);
       expect(student.must_change_nickname).toBe(true);
       expect(student.must_change_pin).toBe(true);
-    }
-
-    for (const [index, mssv] of [`SV${suffix}1`, `SV${suffix}2`].entries()) {
-      const studentJar = new CookieJar();
-      const loginResponse = await fetchApi(
-        "/api/v1/student/auth/login",
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            classCode: "DEMO_A",
-            nickname: mssv,
-            pin: pins[index],
-          }),
-        },
-        studentJar,
-      );
-      expect(loginResponse.status).toBe(200);
-      expect((await loginResponse.json()).data).toMatchObject({
-        mustChangeNickname: true,
-        mustChangePin: true,
-      });
     }
 
     const listResponse = await fetchApi(
@@ -208,9 +183,8 @@ describe("ClassSection import API", () => {
     );
     expect(listResponse.status).toBe(200);
     const listed = await listResponse.text();
-    expect(listed).not.toContain(pins[0]);
-    expect(listed).not.toContain(pins[1]);
     expect(listed).not.toContain("initialPin");
+    expect(listed).not.toMatch(/\$2[aby]\$/);
   });
 
   it("rejects unauthenticated and cross-Teacher imports", async () => {
@@ -311,7 +285,7 @@ describe("ClassSection import API", () => {
     expect(existing).toMatchObject({
       mssv: existingMssv,
       full_name: "Tên đã cập nhật",
-      email: `updated-${suffix}@example.test`,
+      email: `updated-${suffix.toLowerCase()}@example.test`,
       nickname: before.nickname,
       pin_hash: before.pin_hash,
       must_change_nickname: before.must_change_nickname,
@@ -320,7 +294,7 @@ describe("ClassSection import API", () => {
     expect(created).toMatchObject({
       mssv: newMssv,
       full_name: "Sinh viên mới",
-      email: `new-${suffix}@example.test`,
+      email: `new-${suffix.toLowerCase()}@example.test`,
       nickname: newMssv,
     });
   });

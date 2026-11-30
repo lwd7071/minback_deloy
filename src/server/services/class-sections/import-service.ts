@@ -17,7 +17,7 @@ import type { ImportResultDto, ImportRowDto } from "@/types/import";
 import type { ImportPreviewDto } from "@/types/frontend-rebuild";
 
 const BCRYPT_ROUNDS = 10;
-const REQUIRED_HEADERS = ["mssv", "họ tên", "email"] as const;
+const REQUIRED_HEADERS = ["mssv", "họ tên"] as const;
 export const MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_IMPORT_DATA_ROWS = 2_000;
 
@@ -27,8 +27,8 @@ const importedStudentSchema = z.object({
   email: z
     .string()
     .trim()
-    .min(1, "Email không được để trống")
-    .pipe(z.string().email("Email không đúng định dạng").max(254)),
+    .pipe(z.string().email("Email không đúng định dạng").max(254))
+    .optional(),
 });
 
 type ParsedStudentRow = z.infer<typeof importedStudentSchema> & { row: number };
@@ -111,7 +111,7 @@ function parseStudentRecords(records: SourceRow[]): ParsedCsvRow[] {
   );
   for (const requiredHeader of REQUIRED_HEADERS) {
     if (!headerIndex.has(requiredHeader)) {
-      validationError("Tệp CSV thiếu cột bắt buộc MSSV, Họ Tên hoặc Email");
+      validationError("Tệp CSV thiếu cột bắt buộc MSSV hoặc Họ Tên");
     }
   }
 
@@ -141,7 +141,9 @@ function parseStudentRecords(records: SourceRow[]): ParsedCsvRow[] {
       mssv: row.cells[mssvIndex] ?? "",
       fullName: row.cells[fullNameIndex] ?? "",
       email:
-        emailIndex === undefined ? "" : (row.cells[emailIndex] ?? "").trim(),
+        emailIndex === undefined
+          ? undefined
+          : (row.cells[emailIndex] ?? "").trim() || undefined,
     });
     if (!parsed.success) {
       return {
@@ -286,23 +288,25 @@ export async function importTeacherClassSectionCsv(
   classSectionId: string,
   csvText: string,
 ): Promise<ImportResultDto> {
-  return importTeacherClassSection(classSectionId, parseStudentCsv(csvText));
+  await authorizeImport(classSectionId);
+  return importParsedTeacherClassSection(
+    classSectionId,
+    parseStudentCsv(csvText),
+  );
 }
 
 export async function importTeacherClassSectionXlsx(
   classSectionId: string,
   buffer: ArrayBuffer,
 ): Promise<ImportResultDto> {
-  return importTeacherClassSection(
+  await authorizeImport(classSectionId);
+  return importParsedTeacherClassSection(
     classSectionId,
     await parseStudentXlsx(buffer),
   );
 }
 
-async function importTeacherClassSection(
-  classSectionId: string,
-  parsedRows: ParsedCsvRow[],
-): Promise<ImportResultDto> {
+async function authorizeImport(classSectionId: string): Promise<void> {
   const { teacher } = await requireTeacher();
   const classSection = await findClassSectionById(classSectionId, teacher.id);
   if (!classSection) {
@@ -312,7 +316,12 @@ async function importTeacherClassSection(
       "Không tìm thấy lớp học phần",
     );
   }
+}
 
+async function importParsedTeacherClassSection(
+  classSectionId: string,
+  parsedRows: ParsedCsvRow[],
+): Promise<ImportResultDto> {
   if (parsedRows.length === 0)
     validationError("Tệp CSV không có dữ liệu sinh viên");
 

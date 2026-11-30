@@ -79,13 +79,22 @@ describe("parseStudentCsv", () => {
     ]);
   });
 
-  it("throws validation error if required Email header is missing", () => {
-    expect(() => parseStudentCsv("MSSV,Họ Tên\nSV001,Nguyễn Văn A\n")).toThrow(
-      "Tệp CSV thiếu cột bắt buộc MSSV, Họ Tên hoặc Email",
-    );
+  it("accepts a roster without an optional Email column", () => {
+    expect(parseStudentCsv("MSSV,Họ Tên\nSV001,Nguyễn Văn A\n")).toEqual([
+      {
+        row: 2,
+        status: "valid",
+        student: {
+          row: 2,
+          mssv: "SV001",
+          fullName: "Nguyễn Văn A",
+          email: undefined,
+        },
+      },
+    ]);
   });
 
-  it("skips invalid data rows (missing MSSV, wrong email, missing email) while ignoring blank rows", () => {
+  it("skips invalid MSSV and email values while allowing blank email", () => {
     const rows = parseStudentCsv(
       "MSSV,Họ Tên,Email\n\n,Thiếu MSSV,x@example.test\nSV002,Đúng,wrong-email\nSV003,Thiếu email,\n",
     );
@@ -103,8 +112,12 @@ describe("parseStudentCsv", () => {
       }),
       expect.objectContaining({
         row: 5,
-        status: "skipped",
-        errors: [{ field: "email", message: expect.any(String) }],
+        status: "valid",
+        student: expect.objectContaining({
+          mssv: "SV003",
+          fullName: "Thiếu email",
+          email: undefined,
+        }),
       }),
     ]);
   });
