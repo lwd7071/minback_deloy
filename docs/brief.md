@@ -70,6 +70,7 @@ Cần trả lời được: đã hoàn thành bài tập nào, được bao nhi�
 Mỗi lần xác thực thành công chỉ mở **một hồ sơ học tập duy nhất**.
 
 ### Class Section & Student Management
+- Khi giảng viên mở một lớp từ danh sách và quay lại trong cùng phiên điều hướng, danh sách giữ số trang, từ khóa, bộ lọc và thứ tự sắp xếp đang dùng.
 - Import danh sách sinh viên từ file Excel/CSV — bắt buộc có cột **MSSV**, **Họ Tên**; cột **Email** là tùy chọn. Email được chuẩn hóa chữ thường; nếu thiếu, hệ thống suy ra email trường từ MSSV.
 - Khởi tạo lớp học phần từ dữ liệu import; tự sinh Nickname=MSSV. Import không cấp hoặc trả PIN dùng để đăng nhập; Student tạo PIN 6 số khi kích hoạt qua Google OAuth.
 - PIN chỉ được lưu dưới dạng BCrypt hash. Import/reset không xuất PIN khởi tạo cho Teacher/Admin.

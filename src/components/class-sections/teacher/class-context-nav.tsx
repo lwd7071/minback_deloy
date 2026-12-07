@@ -2,10 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { BackLink } from "@/components/ui/back-link";
+import { useClassListNavigation } from "./class-list-navigation";
 
 export function resolveClassBackTarget(
   pathname: string,
   classSectionId: string,
+  classListHref = "/admin/classes",
 ) {
   const root = `/admin/classes/${encodeURIComponent(classSectionId)}`;
   if (/\/assignments\/[^/]+\/grade(?:\/|$)/.test(pathname)) {
@@ -17,7 +19,7 @@ export function resolveClassBackTarget(
   if (pathname !== root && pathname.startsWith(root)) {
     return { href: root, ariaLabel: "Quay lại tổng quan lớp" };
   }
-  return { href: "/admin/classes", ariaLabel: "Quay lại danh sách lớp học" };
+  return { href: classListHref, ariaLabel: "Quay lại danh sách lớp học" };
 }
 
 export function ClassContextNav({
@@ -26,8 +28,12 @@ export function ClassContextNav({
   classSectionId: string;
 }) {
   const pathname = usePathname();
-  const sectionId = classSectionId;
-  const back = resolveClassBackTarget(pathname, sectionId);
+  const classListNavigation = useClassListNavigation();
+  const back = resolveClassBackTarget(
+    pathname,
+    classSectionId,
+    classListNavigation?.href,
+  );
   return (
     <div className="teacher-content-back">
       <BackLink

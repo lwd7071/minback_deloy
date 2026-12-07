@@ -17,6 +17,7 @@ import { useNotificationPolling } from "@/components/notifications/student/use-n
 import { Avatar } from "@/components/ui/avatar";
 import { IntentPrefetchLink } from "@/components/ui/intent-prefetch-link";
 import { PRODUCT_CAPABILITIES } from "@/config/product-capabilities";
+import { useClassListNavigation } from "@/components/class-sections/teacher/class-list-navigation";
 
 type WorkspaceHeaderProps =
   | { role: "teacher"; displayName: string; classCode?: never }
@@ -27,6 +28,7 @@ type NavItem = { href: string; label: string; icon: typeof BookOpen };
 export function makeItems(
   role: WorkspaceHeaderProps["role"],
   classCode?: string,
+  classListHref = "/admin/classes",
 ): NavItem[] {
   if (role === "student" && classCode) {
     const root = `/class/${encodeURIComponent(classCode)}`;
@@ -39,7 +41,7 @@ export function makeItems(
     ];
   }
   return [
-    { href: "/admin/classes", label: "Lớp học", icon: Users },
+    { href: classListHref, label: "Lớp học", icon: Users },
     { href: "/admin/settings", label: "Cài đặt", icon: Settings },
   ];
 }
@@ -52,7 +54,11 @@ export function WorkspaceHeader({
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const items = makeItems(role, classCode);
+  const classListNavigation = useClassListNavigation();
+  const inClass = role === "teacher" && pathname.startsWith("/admin/classes/");
+  const classListHref =
+    (inClass ? classListNavigation?.href : undefined) ?? "/admin/classes";
+  const items = makeItems(role, classCode, classListHref);
 
   useEffect(() => {
     if (!open) return;
@@ -87,7 +93,7 @@ export function WorkspaceHeader({
           href={
             role === "student" && classCode
               ? `/class/${encodeURIComponent(classCode)}/profile`
-              : "/admin/classes"
+              : classListHref
           }
         >
           <span className="wordmark-mark">
@@ -98,7 +104,7 @@ export function WorkspaceHeader({
         <nav aria-label="Điều hướng chính" className="workspace-nav-desktop">
           {items.map(({ href, label, icon: Icon }) => (
             <IntentPrefetchLink
-              className={`workspace-nav-link ${pathname === href || (href === "/admin/classes" && pathname.startsWith("/admin/classes")) ? "is-active" : ""}`}
+              className={`workspace-nav-link ${pathname === href || (href === classListHref && pathname.startsWith("/admin/classes")) ? "is-active" : ""}`}
               href={href}
               key={href}
             >

@@ -11,6 +11,7 @@ import { Toolbar } from "@/components/layout/toolbar";
 import { AppIcon } from "@/components/ui/app-icon";
 import { StatCard } from "@/components/ui/stat-card";
 import { IntentPrefetchLink } from "@/components/ui/intent-prefetch-link";
+import { useClassListNavigation } from "./class-list-navigation";
 import type {
   ClassSectionSummaryDto,
   ClassSummaryFilterCounts,
@@ -115,6 +116,7 @@ export function ClassSummaryDashboard({
   query: ClassListQuery;
 }) {
   const router = useRouter();
+  const classListNavigation = useClassListNavigation();
   const [search, setSearch] = useState(query.search);
   const pages = Math.max(1, Math.ceil(meta.total / meta.pageSize));
 
@@ -242,6 +244,7 @@ export function ClassSummaryDashboard({
               className="class-link"
               href={`/admin/classes/${row.id}`}
               key={row.id}
+              onClick={() => classListNavigation?.remember(pageHref(meta.page))}
             >
               <Card hover className="teacher-class-card">
                 <div className="teacher-class-card-head">

@@ -10,9 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
 const linkStatus = vi.hoisted(() => ({ pending: false }));
+const navigation = vi.hoisted(() => ({ pathname: "/admin/classes" }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
+  usePathname: () => navigation.pathname,
 }));
 
 vi.mock("next/link", async () => {
@@ -25,6 +27,9 @@ import {
   buildClassListHref,
   MiniProgressRing,
 } from "./class-summary-dashboard";
+import { ClassContextNav } from "./class-context-nav";
+import { ClassListNavigationProvider } from "./class-list-navigation";
+import { WorkspaceHeader } from "@/components/layout/workspace-header";
 
 afterEach(() => {
   cleanup();
@@ -32,6 +37,7 @@ afterEach(() => {
   router.replace.mockReset();
   router.push.mockReset();
   linkStatus.pending = false;
+  navigation.pathname = "/admin/classes";
 });
 
 beforeEach(() => {
@@ -174,5 +180,56 @@ describe("ClassSummaryDashboard", () => {
     expect(router.push).toHaveBeenCalledWith(
       "/admin/classes?q=WEB&progress=good&sort=name_asc",
     );
+  });
+
+  it("returns to the originating class list page after visiting a class", () => {
+    const view = render(
+      <ClassListNavigationProvider>
+        <div onClick={(event) => event.preventDefault()}>
+          <ClassSummaryDashboard
+            {...props}
+            rows={[
+              {
+                id: "class-1",
+                code: "WEB01",
+                name: "Lớp lập trình web",
+                studentCount: 10,
+                assignmentCount: 2,
+                gradingProgress: { completed: 1, total: 2, percentage: 50 },
+              },
+            ]}
+          />
+        </div>
+      </ClassListNavigationProvider>,
+    );
+    fireEvent.click(screen.getByRole("link", { name: /Lớp lập trình web/ }));
+
+    navigation.pathname = "/admin/classes/class-1/students";
+    view.rerender(
+      <ClassListNavigationProvider>
+        <WorkspaceHeader role="teacher" displayName="Giảng viên" />
+        <ClassContextNav classSectionId="class-1" />
+      </ClassListNavigationProvider>,
+    );
+
+    const listHref = "/admin/classes?q=WEB&progress=good&sort=name_asc&page=2";
+    expect(
+      screen.getByRole("link", { name: "Quay lại tổng quan lớp" }),
+    ).toHaveAttribute("href", "/admin/classes/class-1");
+    expect(screen.getByRole("link", { name: "Lớp học" })).toHaveAttribute(
+      "href",
+      listHref,
+    );
+
+    navigation.pathname = "/admin/classes/class-1";
+    view.rerender(
+      <ClassListNavigationProvider>
+        <WorkspaceHeader role="teacher" displayName="Giảng viên" />
+        <ClassContextNav classSectionId="class-1" />
+      </ClassListNavigationProvider>,
+    );
+    expect(
+      screen.getByRole("link", { name: "Quay lại danh sách lớp học" }),
+    ).toHaveAttribute("href", listHref);
   });
 });
