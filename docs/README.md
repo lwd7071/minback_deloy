@@ -1,5 +1,10 @@
 # MinBack documentation
 
+## Dành cho giảng viên
+
+- [Đăng ký giảng viên](https://back.kmin.edu.vn/admin/register) bằng tài khoản Google Workspace của trường có email `@hcmute.edu.vn`. Sau khi xác minh, MinBack mở trang quản lý lớp. Lần sau, dùng cùng tài khoản Google tại [trang đăng nhập](https://back.kmin.edu.vn/admin/login).
+- [Hướng dẫn sử dụng MinBack cho giảng viên (Word)](MinBack-Huong-dan-giang-vien.docx) trình bày theo bảng từng bước, có hình minh họa cách tạo lớp, thêm sinh viên, tạo bài tập, nhập điểm, sửa điểm và công bố kết quả.
+
 ## Core documents
 
 - [Product brief](brief.md): current product behavior, domain terms, access rules and acceptance criteria.

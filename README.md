@@ -2,6 +2,8 @@
 
 MinBack là ứng dụng Next.js hỗ trợ giáo viên quản lý và sinh viên theo dõi kết quả học tập theo từng lớp học phần.
 
+Giảng viên có thể xem [đường dẫn đăng ký và hướng dẫn sử dụng có hình minh họa](docs/README.md#dành-cho-giảng-viên).
+
 ## Yêu cầu
 
 - Node.js 20.9 trở lên

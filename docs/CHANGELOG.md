@@ -16,13 +16,20 @@ Append one entry for each meaningful completed change. Include the date, outcome
 - `npm run typecheck` và `git diff --check` — exit 0. Dừng `npm run lint` và `npm run test` theo yêu cầu chuyển sang kiểm tra hosted. Lần chạy `npm run build` kết thúc với exit 1 khi đang tạo production build, không có chẩn đoán trong output thu được.
 - Trước khi chuyển sang hosted, `npm run test:health` báo Supabase local không truy cập được. `npm run test:setup` báo `EPERM` khi CLI ghi telemetry rồi `Fatal: fetch failed`. `npm run test:integration` dừng ở global setup vì Next.js test server không lên trong 30 giây.
 - Supabase hosted, `GET /auth/v1/settings` trả 200 với Google bật. `GET /rest/v1/teachers` với `limit=0` trả 200 bằng server client. `GET /auth/v1/authorize` với PKCE trả 302 đến `accounts.google.com`. Mô phỏng hủy OAuth qua `GET /auth/v1/callback` trả 302 về đúng `https://back.kmin.edu.vn/admin/auth/callback`.
-- Bản đang triển khai trả 404 cho `/admin/register` và `/admin/auth/callback?error=access_denied`. `/admin/login` trả 200 và chưa có nút Google. Cần deploy thay đổi rồi thử đăng nhập bằng tài khoản giảng viên và sinh viên thật.
+- Tại thời điểm kiểm tra trước khi deploy, `/admin/register` và `/admin/auth/callback?error=access_denied` trả 404. `/admin/login` trả 200 và chưa có nút Google.
 
 ## 2026-12-07 — Giữ trang danh sách khi quay lại từ lớp
 
 - Lưu URL danh sách lúc giảng viên mở lớp và dùng URL đó cho nút quay lại, mục **Lớp học** và logo trong khu vực lớp. URL giữ số trang, từ khóa, bộ lọc và thứ tự sắp xếp trong cùng phiên điều hướng.
 - `npm run typecheck` và `git diff --check` — exit 0. Đã thêm bài kiểm thử hồi quy cho thao tác mở lớp từ trang 2 và quay lại. Chưa chạy test suite local theo hướng dẫn của người dùng.
 - Xác minh thao tác trên bản triển khai sau khi phát hành thay đổi giao diện.
+
+## 2026-12-07 — Hướng dẫn sử dụng cho giảng viên
+
+- Thêm [bản hướng dẫn Word](MinBack-Huong-dan-giang-vien.docx) dạng bảng với hình minh họa cho luồng tạo lớp, thêm sinh viên, nhập và công bố điểm. Thêm đường dẫn đăng ký, đăng nhập và hướng dẫn vào [mục dành cho giảng viên](README.md#dành-cho-giảng-viên).
+- Kiểm tra production qua HTTP. `GET /admin/register` và `GET /admin/login` đều trả 200 và có nút Google. `GET /admin/auth/callback?error=access_denied` trả 307 về `/admin/login?googleError=oauth`.
+- Bản Word đã được render và rà soát đủ ba trang. `Get-FileHash` xác nhận bản trong repo trùng SHA-256 với bản đã rà soát. `git diff --check` trả exit 0.
+- Còn kiểm tra OAuth bằng tài khoản giảng viên và sinh viên thật, cùng thao tác quay lại danh sách từ một lớp trên production.
 
 ## New entry template
 
