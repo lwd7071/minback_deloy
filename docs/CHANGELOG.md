@@ -10,6 +10,14 @@ Append one entry for each meaningful completed change. Include the date, outcome
 - Verification recorded at the time: `npm run test:setup`; `npm run test:integration` — 12 files, 79/79 passed; `npm run test:health` and `npm run typecheck` passed; `npm run lint` had no errors and 5 existing warnings.
 - Follow-up: real Google OAuth provider callback coverage was not included. Current performance release checks are tracked in [PERFORMANCE-HARDENING.md](PERFORMANCE-HARDENING.md).
 
+## 2026-12-07 — Đăng ký giảng viên bằng Google
+
+- Thêm UI đăng ký riêng, nút Google trên trang đăng nhập và callback cấp hồ sơ Teacher cho tài khoản Google Workspace giảng viên đủ điều kiện. Cập nhật product brief và hướng dẫn cấu hình OAuth.
+- `npm run typecheck` và `git diff --check` — exit 0. Dừng `npm run lint` và `npm run test` theo yêu cầu chuyển sang kiểm tra hosted. Lần chạy `npm run build` kết thúc với exit 1 khi đang tạo production build, không có chẩn đoán trong output thu được.
+- Trước khi chuyển sang hosted, `npm run test:health` báo Supabase local không truy cập được. `npm run test:setup` báo `EPERM` khi CLI ghi telemetry rồi `Fatal: fetch failed`. `npm run test:integration` dừng ở global setup vì Next.js test server không lên trong 30 giây.
+- Supabase hosted, `GET /auth/v1/settings` trả 200 với Google bật. `GET /rest/v1/teachers` với `limit=0` trả 200 bằng server client. `GET /auth/v1/authorize` với PKCE trả 302 đến `accounts.google.com`. Mô phỏng hủy OAuth qua `GET /auth/v1/callback` trả 302 về đúng `https://back.kmin.edu.vn/admin/auth/callback`.
+- Bản đang triển khai trả 404 cho `/admin/register` và `/admin/auth/callback?error=access_denied`. `/admin/login` trả 200 và chưa có nút Google. Cần deploy thay đổi rồi thử đăng nhập bằng tài khoản giảng viên và sinh viên thật.
+
 ## New entry template
 
 ### YYYY-MM-DD — Short outcome

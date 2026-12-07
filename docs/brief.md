@@ -64,7 +64,7 @@ Cần trả lời được: đã hoàn thành bài tập nào, được bao nhi�
 
 ### Authentication & Authorization
 - **TeachingAssistant**: Teacher sở hữu lớp mời trợ giảng bằng email và phân công theo ClassSection. Một trợ giảng có thể được nhiều Teacher phân công nhiều lớp bằng cùng một tài khoản, kể cả tài khoản hiện là Student. Trợ giảng xem dữ liệu học vụ trong lớp được gán và nhập/sửa Evaluation chưa công bố; chỉ Teacher sở hữu lớp được công bố hoặc sửa Evaluation `returned`, quản lý lớp, sinh viên, bài tập, trọng số, cài đặt và phân công trợ giảng. Gỡ phân công có hiệu lực ngay với các request tiếp theo.
-- **Teacher/Admin**: role sở hữu lớp (gộp Admin + Teacher), đăng nhập Email/Password qua Supabase Auth SSR. Mỗi Teacher chỉ quản lý ClassSection có `teacher_id` của mình (BRULE-002).
+- **Teacher/Admin**: role sở hữu lớp (gộp Admin + Teacher). Giảng viên tự đăng ký tại `/admin/register` hoặc dùng Google tại `/admin/login`. Lần đầu, máy chủ tự tạo hồ sơ Teacher khi Google xác nhận email thuộc đúng miền `hcmute.edu.vn` và tài khoản thuộc Google Workspace `hcmute.edu.vn`. Miền `student.hcmute.edu.vn` không đủ điều kiện. Lần sau hệ thống dùng lại hồ sơ theo ID tài khoản xác thực. Đăng nhập Email/Password qua Supabase Auth SSR tiếp tục được hỗ trợ. Mỗi Teacher chỉ quản lý ClassSection có `teacher_id` của mình (BRULE-002).
 - **Student**: enrollment được Teacher tạo qua roster import. Student chọn ClassSection rồi xác thực Google bằng email trong roster; callback tạo StudentSession scoped vào enrollment đó. Lần kích hoạt đầu tiên, Student đặt Nickname và PIN 6 số theo các cờ thay đổi thông tin. Tài khoản đã kích hoạt cũng có thể đăng nhập bằng ClassSection code + Nickname + PIN.
 
 Mỗi lần xác thực thành công chỉ mở **một hồ sơ học tập duy nhất**.
@@ -302,7 +302,7 @@ Presentation Layer → Business/Service Layer → Data Access Layer → Database
 | Framework (Fullstack) | Next.js (App Router) |
 | Database & Backend Services | Supabase (PostgreSQL, Row Level Security, Storage) |
 | Auth Student | Google OAuth xác thực email roster để kích hoạt; ClassSection code + Nickname + PIN cho tài khoản đã kích hoạt; StudentSession opaque qua cookie `HttpOnly + Secure + SameSite=Lax`; dữ liệu học tập chỉ đi qua Next.js API |
-| Auth Teacher/Admin | Supabase Auth SSR (Email/Password, session cookie) |
+| Auth Teacher/Admin | Supabase Auth SSR (Google OAuth hoặc Email/Password, session cookie) |
 | Test | Vitest (unit/integration), Playwright (E2E) |
 | Notification | Next.js API + polling tối đa mỗi 10 giây để đọc bảng `Notification`; Email adapter chạy server-side và bật qua Admin config |
 | Rate limit | `failed_login_count`/`locked_until` theo Student kết hợp rate limit theo IP ở server/API gateway |

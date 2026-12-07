@@ -2,10 +2,11 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import type { NextResponse } from "next/server";
 
 import { getPublicEnv } from "@/lib/env/public";
 
-export async function createClient() {
+export async function createClient(response?: NextResponse) {
   const cookieStore = await cookies();
   const env = getPublicEnv();
 
@@ -17,7 +18,16 @@ export async function createClient() {
         getAll() {
           return cookieStore.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
+          if (response) {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options),
+            );
+            Object.entries(headers).forEach(([name, value]) =>
+              response.headers.set(name, value),
+            );
+            return;
+          }
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, options),

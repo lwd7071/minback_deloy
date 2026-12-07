@@ -160,6 +160,8 @@ site_url = "http://127.0.0.1:3000"
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
 additional_redirect_urls = [
+  "http://127.0.0.1:3000/admin/auth/callback",
+  "http://localhost:3000/admin/auth/callback",
   "http://127.0.0.1:3000/admin/set-password",
   "http://localhost:3000/admin/set-password",
   "http://127.0.0.1:3000/assistant/auth/confirm",

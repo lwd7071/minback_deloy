@@ -20,10 +20,16 @@ npm run dev
 URL hiện hành sau frontend rebuild:
 
 - Student: `/class/{CLASS_CODE}` → login/onboarding/profile.
-- Teacher/Admin: `/admin/login` → `/admin/dashboard`.
+- Teacher/Admin: `/admin/register` hoặc `/admin/login` → `/admin/classes`.
 - Các URL UI `/student/*` và `/teacher/*` cũ đã bị xóa có chủ đích; API `/api/v1/student/*` và `/api/v1/teacher/*` không đổi prefix.
 
 Điền credential Supabase vào `.env.local` trước khi chạy các chức năng kết nối database/auth. Không commit `.env.local`.
+
+## Google OAuth cho giảng viên
+
+1. Trong Supabase **Authentication → Providers**, bật Google với OAuth Client ID và Secret. Trong Google Cloud, thêm callback của chính dự án Supabase (`https://<supabase-project>/auth/v1/callback`) vào **Authorized redirect URIs** của OAuth client.
+2. Trong Supabase **Authentication → URL Configuration → Redirect URLs**, dùng URL callback chính xác cho từng môi trường. Production dùng `https://back.kmin.edu.vn/admin/auth/callback`. Khi frontend local dùng Supabase cloud, thêm cả callback của origin local đang sử dụng, ví dụ `http://localhost:3000/admin/auth/callback`. Docker local đã có allowlist cho `localhost:3000` và `127.0.0.1:3000`. Để test Google với Docker local, cấu hình provider `[auth.external.google]` với credential riêng qua biến môi trường và đăng ký callback GoTrue local `http://127.0.0.1:54321/auth/v1/callback` trong OAuth client đó.
+3. Trước buổi demo, mở `/admin/register` trên bản triển khai. Thử một tài khoản giảng viên thật để xác nhận vào được trang lớp và đăng nhập lại được, rồi thử một tài khoản sinh viên để xác nhận hệ thống từ chối. Xem điều kiện cấp quyền trong [product brief](docs/brief.md#authentication--authorization).
 
 ## Cloudinary files
 

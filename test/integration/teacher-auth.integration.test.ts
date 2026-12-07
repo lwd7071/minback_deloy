@@ -1,7 +1,10 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 
 import { CookieJar, fetchApi } from "./setup";
 import { createClient } from "@supabase/supabase-js";
+import { activateGoogleTeacher } from "@/server/auth/teacher-google-auth";
+
+vi.mock("server-only", () => ({}));
 
 const ADMIN_SUPABASE_URL = "http://127.0.0.1:54321";
 const ADMIN_SUPABASE_KEY = "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz";
@@ -37,6 +40,92 @@ describe("Teacher Auth API", () => {
 
   beforeEach(() => {
     jar = new CookieJar();
+  });
+
+  it("provisions a verified Google Teacher once and preserves the returning Teacher profile", async () => {
+    const admin = createClient(ADMIN_SUPABASE_URL, ADMIN_SUPABASE_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const password = "GoogleTeacher123!";
+    const { data, error } = await admin.auth.admin.createUser({
+      email: `google-${crypto.randomUUID()}@hcmute.edu.vn`,
+      password,
+      email_confirm: true,
+    });
+    if (error || !data.user) throw error ?? new Error("Missing test Auth user");
+
+    const user = data.user;
+    const identity = {
+      id: "google-subject",
+      identity_id: crypto.randomUUID(),
+      user_id: user.id,
+      provider: "google",
+      identity_data: { sub: "google-subject" },
+    };
+    const googleUser = { ...user, identities: [identity] };
+    const originalFetch = globalThis.fetch;
+    let googleEmail = "student@student.hcmute.edu.vn";
+    let googleName = "Google Teacher";
+    vi.stubGlobal(
+      "fetch",
+      async (input: RequestInfo | URL, init?: RequestInit) =>
+        input === "https://openidconnect.googleapis.com/v1/userinfo"
+          ? Response.json({
+              sub: identity.id,
+              email: googleEmail,
+              email_verified: true,
+              hd: "hcmute.edu.vn",
+              name: googleName,
+            })
+          : originalFetch(input, init),
+    );
+
+    try {
+      const login = () =>
+        fetchApi(
+          LOGIN_PATH,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: user.email, password }),
+          },
+          jar,
+        );
+
+      expect(await activateGoogleTeacher(googleUser, "test-token")).toBe(false);
+      expect((await login()).status).toBe(401);
+      googleEmail = user.email!;
+      expect(
+        await Promise.all([
+          activateGoogleTeacher(googleUser, "test-token"),
+          activateGoogleTeacher(googleUser, "test-token"),
+        ]),
+      ).toEqual([true, true]);
+
+      const updated = await admin
+        .from("teachers")
+        .update({
+          display_name: "Tên hiện tại",
+          email_notification_enabled: true,
+        })
+        .eq("id", user.id);
+      expect(updated.error).toBeNull();
+      googleName = "Tên mới từ Google";
+      expect(await activateGoogleTeacher(googleUser, "test-token")).toBe(true);
+
+      expect((await login()).status).toBe(200);
+      const me = await fetchApi(ME_PATH, { method: "GET" }, jar);
+      expect(me.status).toBe(200);
+      expect((await me.json()).data.teacher).toEqual({
+        id: user.id,
+        displayName: "Tên hiện tại",
+        emailNotificationEnabled: true,
+      });
+    } finally {
+      vi.unstubAllGlobals();
+      await admin.from("teachers").delete().eq("id", user.id);
+      await admin.auth.admin.deleteUser(user.id);
+    }
   });
 
   it("requires trusted provisioning before a new Auth user becomes a Teacher", async () => {
