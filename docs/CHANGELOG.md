@@ -41,6 +41,12 @@ Append one entry for each meaningful completed change. Include the date, outcome
 - Vercel báo Production thành công cho `9c1c885`. Trên `back.kmin.edu.vn`, `GET /admin/login` trả 200 và `POST /api/v1/teacher/settings/notifications/test` với `{}` trả 400 `VALIDATION_ERROR`. Yêu cầu POST rỗng cũng trả 400 vì Vercel cung cấp luồng dữ liệu rỗng. API nay đọc nội dung trước khi chọn địa chỉ mặc định. Hai tệp kiểm thử API và giao diện chạy bằng Vitest với `--configLoader native --pool threads --maxWorkers 2` đạt 9/9 sau khi sửa.
 - Chưa gửi email thật qua Brevo.
 
+## 2026-12-10 — Mở đăng ký giảng viên cho tài khoản Google ngoài trường
+
+- Chấp nhận tài khoản Google từ mọi tên miền có email đã được xác minh. Callback vẫn đối chiếu định danh Google với phiên Supabase trước khi tạo hồ sơ Teacher. Cập nhật giao diện đăng ký, product brief và cấu hình phát hành OAuth trong README.
+- `npm.cmd run typecheck` và `git -c core.safecrlf=false diff --check` trả exit 0. Chạy riêng ESLint và Prettier trên năm tệp mã nguồn và kiểm thử đã sửa, cả hai trả exit 0. Đã cập nhật ca kiểm thử Gmail cá nhân, Google Workspace ngoài trường và email chưa xác minh. Các ca Vitest và integration chưa chạy local.
+- Còn xác nhận Google OAuth production với Gmail cá nhân và tài khoản Google của trường khác sau khi triển khai.
+
 ## New entry template
 
 ### YYYY-MM-DD — Short outcome

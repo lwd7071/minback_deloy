@@ -71,7 +71,10 @@ describe("Teacher Google callback", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("provisions the authenticated user and returns the Teacher session", async () => {
-    const fetchMock = googleUserInfo();
+    const fetchMock = googleUserInfo({
+      email: "teacher@gmail.com",
+      hd: undefined,
+    });
     const response = await callback();
 
     expect(exchange).toHaveBeenCalledWith("oauth-code");
@@ -93,13 +96,22 @@ describe("Teacher Google callback", () => {
   });
 
   it.each([
-    { email: "teacher@student.hcmute.edu.vn" },
-    { email: "teacher@gmail.com" },
-    { email: "teacher@otherhcmute.edu.vn" },
-    { email: "teacher@hcmute.edu.vn.example.com" },
+    ["teacher@hcmute.edu.vn", "hcmute.edu.vn"],
+    ["teacher@university.example", "university.example"],
+    ["student@student.hcmute.edu.vn", "student.hcmute.edu.vn"],
+  ])("accepts verified Google Workspace email %s", async (email, hd) => {
+    googleUserInfo({ email, hd });
+    const response = await callback();
+
+    expect(upsert).toHaveBeenCalledOnce();
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/admin/classes",
+    );
+  });
+
+  it.each([
+    { email: "invalid-email" },
     { email_verified: false },
-    { hd: "student.hcmute.edu.vn" },
-    { hd: "" },
     { sub: "different-google-subject" },
   ])("rejects ineligible Google profile %j", async (overrides) => {
     googleUserInfo(overrides);

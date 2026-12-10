@@ -9,7 +9,7 @@ const oauthMessages: ReadonlyMap<string, string> = new Map([
   ["oauth", "Đăng nhập Google bị hủy hoặc thất bại. Vui lòng thử lại."],
   [
     "ineligible",
-    "Vui lòng chọn tài khoản Google Workspace giảng viên có email @hcmute.edu.vn.",
+    "Vui lòng chọn tài khoản Google có địa chỉ email đã được xác minh.",
   ],
   ["unavailable", "Hiện chưa thể đăng nhập bằng Google. Vui lòng thử lại sau."],
 ]);

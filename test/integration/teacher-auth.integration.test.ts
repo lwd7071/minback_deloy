@@ -48,7 +48,7 @@ describe("Teacher Auth API", () => {
     });
     const password = "GoogleTeacher123!";
     const { data, error } = await admin.auth.admin.createUser({
-      email: `google-${crypto.randomUUID()}@hcmute.edu.vn`,
+      email: `google-${crypto.randomUUID()}@gmail.com`,
       password,
       email_confirm: true,
     });
@@ -64,7 +64,7 @@ describe("Teacher Auth API", () => {
     };
     const googleUser = { ...user, identities: [identity] };
     const originalFetch = globalThis.fetch;
-    let googleEmail = "student@student.hcmute.edu.vn";
+    let emailVerified = false;
     let googleName = "Google Teacher";
     vi.stubGlobal(
       "fetch",
@@ -72,9 +72,8 @@ describe("Teacher Auth API", () => {
         input === "https://openidconnect.googleapis.com/v1/userinfo"
           ? Response.json({
               sub: identity.id,
-              email: googleEmail,
-              email_verified: true,
-              hd: "hcmute.edu.vn",
+              email: user.email,
+              email_verified: emailVerified,
               name: googleName,
             })
           : originalFetch(input, init),
@@ -94,7 +93,7 @@ describe("Teacher Auth API", () => {
 
       expect(await activateGoogleTeacher(googleUser, "test-token")).toBe(false);
       expect((await login()).status).toBe(401);
-      googleEmail = user.email!;
+      emailVerified = true;
       expect(
         await Promise.all([
           activateGoogleTeacher(googleUser, "test-token"),

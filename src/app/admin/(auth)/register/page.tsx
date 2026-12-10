@@ -13,7 +13,7 @@ export default function AdminRegisterPage() {
         title="Đăng ký giảng viên"
         context={
           <p className="auth-card-description">
-            Dùng tài khoản Google Workspace của trường với email @hcmute.edu.vn.
+            Dùng tài khoản Google cá nhân hoặc tài khoản Google của trường.
           </p>
         }
       >
