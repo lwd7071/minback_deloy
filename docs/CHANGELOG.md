@@ -38,6 +38,7 @@ Append one entry for each meaningful completed change. Include the date, outcome
 - `npm run test` — exit 1 khi Vite nạp cấu hình (`spawn EPERM`). `node node_modules/vitest/vitest.mjs run --configLoader native --pool threads` — exit 0, 75 tệp và 334/334 bài kiểm thử đạt, gồm 8 bài mới cho giao diện và API gửi thử.
 - `npm run lint` — exit 1 với 1 lỗi `no-restricted-imports` tại `src/app/admin/(auth)/login/page.tsx:1` và 5 cảnh báo trong các tệp ngoài thay đổi này.
 - Trước khi phát hành, đổi liên kết đăng ký ở trang đăng nhập sang `IntentPrefetchLink` để đáp ứng quy tắc lint của CI. `npm.cmd run lint` — exit 0 với 5 cảnh báo có sẵn. `npm.cmd run typecheck` và `npm.cmd run format:check` — exit 0.
+- Vercel báo Production thành công cho `9c1c885`. Trên `back.kmin.edu.vn`, `GET /admin/login` trả 200 và `POST /api/v1/teacher/settings/notifications/test` với `{}` trả 400 `VALIDATION_ERROR`. Yêu cầu POST rỗng cũng trả 400 vì Vercel cung cấp luồng dữ liệu rỗng. API nay đọc nội dung trước khi chọn địa chỉ mặc định. Hai tệp kiểm thử API và giao diện chạy bằng Vitest với `--configLoader native --pool threads --maxWorkers 2` đạt 9/9 sau khi sửa.
 - Chưa gửi email thật qua Brevo.
 
 ## New entry template

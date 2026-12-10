@@ -49,12 +49,15 @@ describe("Notification test email route", () => {
     expect(sendTestEmail).toHaveBeenCalledExactlyOnceWith("personal@gmail.com");
   });
 
-  it("uses the signed-in email when no request body is supplied", async () => {
-    expect((await sendRequest()).status).toBe(200);
-    expect(sendTestEmail).toHaveBeenCalledExactlyOnceWith(
-      "teacher@example.edu",
-    );
-  });
+  it.each([undefined, ""])(
+    "uses the signed-in email when the request body is absent or empty (%s)",
+    async (body) => {
+      expect((await sendRequest(body)).status).toBe(200);
+      expect(sendTestEmail).toHaveBeenCalledExactlyOnceWith(
+        "teacher@example.edu",
+      );
+    },
+  );
 
   it.each(['{"recipientEmail":"invalid-email"}', "{}", "{"])(
     "rejects invalid request bodies without sending email (%s)",

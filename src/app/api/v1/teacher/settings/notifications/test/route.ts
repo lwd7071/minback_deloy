@@ -13,11 +13,17 @@ export async function POST(request: Request) {
   try {
     // CSRF check: phải là bước đầu tiên theo engineering-rules §5.4 và §6.3
     assertSameOrigin(request);
-    if (!request.body) {
+    const rawBody = await request.text();
+    if (rawBody === "") {
       return successResponse(await sendNotificationTestEmail());
     }
 
-    const body: unknown = await request.json().catch(() => undefined);
+    let body: unknown;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      body = undefined;
+    }
     const parsed = testEmailSchema.safeParse(body);
     if (!parsed.success) {
       throw new ApiError(
