@@ -138,9 +138,6 @@ export async function sendEvaluationEmail(
   }
 }
 
-/**
- * Gửi email kiểm tra cấu hình Brevo tới email của Teacher đang đăng nhập.
- */
 export async function sendTestEmail(
   recipientEmail: string,
   fetchImpl: FetchLike = fetch,

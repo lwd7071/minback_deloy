@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { TeacherLoginForm } from "@/components/auth/teacher/teacher-login-form";
 import { TeacherGoogleButton } from "@/components/auth/teacher/teacher-google-button";
 import { AuthCard } from "@/components/auth/auth-card";
+import { IntentPrefetchLink } from "@/components/ui/intent-prefetch-link";
 
 export default async function AdminLoginPage({
   searchParams,
@@ -19,9 +19,12 @@ export default async function AdminLoginPage({
         }}
         title="Đăng nhập"
         footer={
-          <Link className="auth-card-footer-link" href="/admin/register">
+          <IntentPrefetchLink
+            className="auth-card-footer-link"
+            href="/admin/register"
+          >
             Đăng ký giảng viên
-          </Link>
+          </IntentPrefetchLink>
         }
       >
         <div className="login-form">

@@ -53,15 +53,12 @@ export async function updateNotificationSettings(
   return toDto(Boolean(data.email_notification_enabled));
 }
 
-export async function sendNotificationTestEmail(): Promise<{ success: true }> {
-  const { supabase } = await requireTeacher();
-
-  // Get email from auth user via the already-authenticated supabase client
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user?.email) {
+export async function sendNotificationTestEmail(
+  recipientEmail?: string,
+): Promise<{ success: true }> {
+  const { userEmail } = await requireTeacher();
+  const email = recipientEmail ?? userEmail;
+  if (!email) {
     throw new ApiError(
       400,
       API_ERROR_CODES.validation,
@@ -70,6 +67,6 @@ export async function sendNotificationTestEmail(): Promise<{ success: true }> {
   }
 
   assertBrevoConfigured();
-  await sendTestEmail(user.email);
+  await sendTestEmail(email);
   return { success: true };
 }

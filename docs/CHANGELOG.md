@@ -31,6 +31,15 @@ Append one entry for each meaningful completed change. Include the date, outcome
 - Bản Word đã được render và rà soát đủ ba trang. `Get-FileHash` xác nhận bản trong repo trùng SHA-256 với bản đã rà soát. `git diff --check` trả exit 0.
 - Còn kiểm tra OAuth bằng tài khoản giảng viên và sinh viên thật, cùng thao tác quay lại danh sách từ một lớp trên production.
 
+## 2026-12-10 — Chọn email nhận thư thử nghiệm
+
+- Thêm ô **Email nhận thử nghiệm** tại Cài đặt và kiểm tra địa chỉ nhận ở API. API tiếp tục hỗ trợ yêu cầu không có body. Cập nhật hợp đồng trong [product brief](brief.md#notification-cập-nhật-theo-quyết-định-nhóm).
+- `npm run typecheck` và `git diff --check` — exit 0. ESLint và Prettier chạy riêng trên các tệp mã nguồn thay đổi đều trả exit 0.
+- `npm run test` — exit 1 khi Vite nạp cấu hình (`spawn EPERM`). `node node_modules/vitest/vitest.mjs run --configLoader native --pool threads` — exit 0, 75 tệp và 334/334 bài kiểm thử đạt, gồm 8 bài mới cho giao diện và API gửi thử.
+- `npm run lint` — exit 1 với 1 lỗi `no-restricted-imports` tại `src/app/admin/(auth)/login/page.tsx:1` và 5 cảnh báo trong các tệp ngoài thay đổi này.
+- Trước khi phát hành, đổi liên kết đăng ký ở trang đăng nhập sang `IntentPrefetchLink` để đáp ứng quy tắc lint của CI. `npm.cmd run lint` — exit 0 với 5 cảnh báo có sẵn. `npm.cmd run typecheck` và `npm.cmd run format:check` — exit 0.
+- Chưa gửi email thật qua Brevo.
+
 ## New entry template
 
 ### YYYY-MM-DD — Short outcome

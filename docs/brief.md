@@ -113,7 +113,9 @@ Mỗi lần xác thực thành công chỉ mở **một hồ sơ học tập duy
 - **Mặc định**: thông báo hiển thị trong web khi có feedback/điểm mới.
 - **Email**: service gửi mail được xây dựng sẵn ở backend (kiến trúc dạng interface/adapter, có thể bật/tắt độc lập), nhưng **không bắt buộc dùng ở MVP**.
 - Teacher/Admin có thể **bật/tắt gửi mail trong trang Admin** nếu muốn dùng; Brevo Transactional Email được cấu hình bằng biến môi trường phía server, không nhập hoặc trả secret qua giao diện.
-- Email chỉ được gửi cho Student có `email`; Student không có email vẫn nhận web notification bình thường.
+- Trong **Cài đặt**, Teacher/Admin có thể gửi email thử tới một địa chỉ hợp lệ. Ô **Email nhận thử nghiệm** điền sẵn email tài khoản đang đăng nhập và có thể chỉnh sửa cho từng lần gửi.
+- `POST /api/v1/teacher/settings/notifications/test` nhận JSON `{ "recipientEmail": "user@example.com" }`. Yêu cầu không có body tiếp tục gửi tới email tài khoản đang đăng nhập. Địa chỉ nhập chỉ dùng cho lần gửi thử và không được lưu.
+- Email thông báo kết quả chỉ được gửi cho Student có `email`; Student không có email vẫn nhận web notification bình thường.
 
 ### Privacy & Access Control
 - Kiểm soát truy cập dữ liệu ở tầng API.

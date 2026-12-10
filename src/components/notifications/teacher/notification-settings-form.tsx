@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   AlertTriangle,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { Alert } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
 
 export type Settings = {
   emailEnabled: boolean;
@@ -30,8 +31,10 @@ async function readResult<T>(response: Response): Promise<T> {
 
 export function NotificationSettingsForm({
   initialSettings,
+  defaultRecipientEmail,
 }: {
   initialSettings: Settings;
+  defaultRecipientEmail: string;
 }) {
   const [settings, setSettings] = useState<Settings>(initialSettings);
   const [isToggling, setIsToggling] = useState(false);
@@ -68,20 +71,26 @@ export function NotificationSettingsForm({
     }
   }
 
-  async function sendTest() {
-    if (isSendingTest || isToggling) return;
+  async function sendTest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSendingTest || isToggling || !settings.brevoConfigured) return;
+    const recipientEmail = String(
+      new FormData(event.currentTarget).get("recipientEmail") ?? "",
+    ).trim();
     setIsSendingTest(true);
     setMessage(null);
     setError(null);
     try {
       const response = await fetch(
         "/api/v1/teacher/settings/notifications/test",
-        { method: "POST" },
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ recipientEmail }),
+        },
       );
       await readResult<{ success: true }>(response);
-      setMessage(
-        "Đã gửi email thử nghiệm thành công tới địa chỉ email của bạn.",
-      );
+      setMessage(`Đã gửi email thử nghiệm tới ${recipientEmail}.`);
     } catch (testError) {
       setError(
         testError instanceof Error
@@ -157,12 +166,22 @@ export function NotificationSettingsForm({
           </div>
         </dl>
 
-        <div className="notification-test-action">
+        <form className="notification-test-action" onSubmit={sendTest}>
+          <Input
+            id="notification-test-recipient"
+            label="Email nhận thử nghiệm"
+            name="recipientEmail"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            defaultValue={defaultRecipientEmail}
+            required
+            disabled={isSendingTest || isToggling || !settings.brevoConfigured}
+          />
           <button
             className="button button-secondary"
-            type="button"
+            type="submit"
             disabled={isSendingTest || isToggling || !settings.brevoConfigured}
-            onClick={() => void sendTest()}
           >
             {isSendingTest ? (
               <RefreshCw size={14} className="spin" />
@@ -176,7 +195,7 @@ export function NotificationSettingsForm({
               Cần cấu hình Brevo trên máy chủ trước khi gửi thử.
             </p>
           )}
-        </div>
+        </form>
       </section>
 
       {/* Success Alert */}

@@ -18,6 +18,7 @@ export type TeacherDto = {
 export type AuthenticatedTeacherContext = {
   supabase: SupabaseClient;
   teacher: TeacherDto;
+  userEmail?: string;
 };
 
 // ---------------------------------------------------------------------------
@@ -77,7 +78,7 @@ async function resolveAuthenticatedTeacher(): Promise<AuthenticatedTeacherContex
     throw new ApiError(401, API_ERROR_CODES.unauthenticated, "Chưa đăng nhập");
   }
 
-  return { supabase, teacher };
+  return { supabase, teacher, userEmail: user.email };
 }
 
 /**
